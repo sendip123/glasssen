@@ -362,11 +362,9 @@ import android.os.Handler
 import android.os.Looper
 import android.view.PixelCopy
 import android.view.View
-import android.view.ViewRootImpl
 import com.glassen.app.Prefs
-import java.lang.reflect.Field
 object StaticBackdrop {
-    private const val TAG = "glassen_backdrop"
+    private const val TAG = 0x47534153
     fun captureIfNeeded(view: View) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         if (!GlassenEntry.prefs.getBoolean(Prefs.KEY_STATIC_BACKDROP, false)) return
@@ -388,20 +386,15 @@ object StaticBackdrop {
     fun get(view: View): Bitmap? = view.getTag(TAG) as? Bitmap
     private fun getWindow(view: View): android.view.Window? {
         try {
-            val f: Field = ViewRootImpl::class.java.getDeclaredField("mWindow")
-            f.isAccessible = true
-            val impl = getViewRootImpl(view) ?: return null
-            return f.get(impl) as? android.view.Window
-        } catch (_: Throwable) { return null }
-    }
-    private fun getViewRootImpl(view: View): ViewRootImpl? {
-        try {
             val f = View::class.java.getDeclaredField("mAttachInfo")
             f.isAccessible = true
             val info = f.get(view) ?: return null
             val f2 = info.javaClass.getDeclaredField("mViewRootImpl")
             f2.isAccessible = true
-            return f2.get(info) as? ViewRootImpl
+            val impl = f2.get(info) ?: return null
+            val f3 = impl.javaClass.getDeclaredField("mWindow")
+            f3.isAccessible = true
+            return f3.get(impl) as? android.view.Window
         } catch (_: Throwable) { return null }
     }
 }
