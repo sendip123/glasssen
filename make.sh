@@ -9,6 +9,12 @@ mkdir -p Glassen/app/src/main/res/layout
 mkdir -p Glassen/app/src/main/res/xml
 mkdir -p Glassen/app/src/main/res/drawable
 
+cat > Glassen/gradle.properties << 'EOF'
+android.useAndroidX=true
+android.enableJetifier=true
+org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+EOF
+
 cat > Glassen/settings.gradle.kts << 'EOF'
 pluginManagement {
     repositories { google(); mavenCentral(); gradlePluginPortal() }
@@ -57,6 +63,7 @@ android {
 }
 dependencies {
     compileOnly("de.robv.android.xposed:api:82")
+    implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.compose.material3:material3:1.2.1")
